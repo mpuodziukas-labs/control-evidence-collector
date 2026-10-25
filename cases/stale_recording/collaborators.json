@@ -1,0 +1,18 @@
+{
+  "collaborators": [
+    {
+      "login": "user-a",
+      "permissions": {
+        "admin": true,
+        "push": true
+      }
+    },
+    {
+      "login": "user-b",
+      "permissions": {
+        "admin": false,
+        "push": true
+      }
+    }
+  ]
+}

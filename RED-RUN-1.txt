@@ -1,0 +1,21 @@
+| case | expected | got | match |
+|---|---|---|---|
+| admin_bypass_present | SSSSSSSSSI g=10 | ERROR ModuleNotFoundError | NO |
+| alerts_off | SSSSSSISSS g=10 | ERROR ModuleNotFoundError | NO |
+| all_sufficient | SSSSSSSSSS g=10 | ERROR ModuleNotFoundError | NO |
+| codeowners_empty | SSSSSSSISS g=10 | ERROR ModuleNotFoundError | NO |
+| exactly_30_days | SSSSSSSSSS g=10 | ERROR ModuleNotFoundError | NO |
+| force_push_allowed | SSSSISSSSS g=10 | ERROR ModuleNotFoundError | NO |
+| malformed_json | UUUUUSSSSU g=5 | ERROR ModuleNotFoundError | NO |
+| missing_file | SSSSSSSUSS g=9 | ERROR ModuleNotFoundError | NO |
+| no_branch_protection | IIIIISSSSI g=10 | ERROR ModuleNotFoundError | NO |
+| not_applicable_actions_off | SSSSSSSSNS g=9 | ERROR ModuleNotFoundError | NO |
+| one_reviewer_missing | SISSSSSSSS g=10 | ERROR ModuleNotFoundError | NO |
+| secret_scanning_off | SSSSSISSSS g=10 | ERROR ModuleNotFoundError | NO |
+| sources_disagree | SSSSSSSSSI g=10 | ERROR ModuleNotFoundError | NO |
+| stale_recording | UUUUUUUUUU g=0 | ERROR ModuleNotFoundError | NO |
+| tampered_file | UUUUUSSSSU g=5 | ERROR ModuleNotFoundError | NO |
+| unsigned_commits | SSSISSSSSS g=10 | ERROR ModuleNotFoundError | NO |
+| workflow_write_default | SSSSSSSSIS g=10 | ERROR ModuleNotFoundError | NO |
+
+cases: 0/17 match

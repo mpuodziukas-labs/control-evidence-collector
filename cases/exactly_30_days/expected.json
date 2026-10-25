@@ -1,0 +1,16 @@
+{
+  "grounded": 10,
+  "now": "2026-03-10T00:00:00Z",
+  "verdicts": {
+    "C01": "SUFFICIENT",
+    "C02": "SUFFICIENT",
+    "C03": "SUFFICIENT",
+    "C04": "SUFFICIENT",
+    "C05": "SUFFICIENT",
+    "C06": "SUFFICIENT",
+    "C07": "SUFFICIENT",
+    "C08": "SUFFICIENT",
+    "C09": "SUFFICIENT",
+    "C10": "SUFFICIENT"
+  }
+}

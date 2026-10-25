@@ -1,0 +1,108 @@
+{
+  "matched": 17,
+  "total": 17,
+  "cases": [
+    {
+      "case": "admin_bypass_present",
+      "expected": "SSSSSSSSSI g=10",
+      "got": "SSSSSSSSSI g=10",
+      "match": true
+    },
+    {
+      "case": "alerts_off",
+      "expected": "SSSSSSISSS g=10",
+      "got": "SSSSSSISSS g=10",
+      "match": true
+    },
+    {
+      "case": "all_sufficient",
+      "expected": "SSSSSSSSSS g=10",
+      "got": "SSSSSSSSSS g=10",
+      "match": true
+    },
+    {
+      "case": "codeowners_empty",
+      "expected": "SSSSSSSISS g=10",
+      "got": "SSSSSSSISS g=10",
+      "match": true
+    },
+    {
+      "case": "exactly_30_days",
+      "expected": "SSSSSSSSSS g=10",
+      "got": "SSSSSSSSSS g=10",
+      "match": true
+    },
+    {
+      "case": "force_push_allowed",
+      "expected": "SSSSISSSSS g=10",
+      "got": "SSSSISSSSS g=10",
+      "match": true
+    },
+    {
+      "case": "malformed_json",
+      "expected": "UUUUUSSSSU g=5",
+      "got": "UUUUUSSSSU g=5",
+      "match": true
+    },
+    {
+      "case": "missing_file",
+      "expected": "SSSSSSSUSS g=9",
+      "got": "SSSSSSSUSS g=9",
+      "match": true
+    },
+    {
+      "case": "no_branch_protection",
+      "expected": "IIIIISSSSI g=10",
+      "got": "IIIIISSSSI g=10",
+      "match": true
+    },
+    {
+      "case": "not_applicable_actions_off",
+      "expected": "SSSSSSSSNS g=9",
+      "got": "SSSSSSSSNS g=9",
+      "match": true
+    },
+    {
+      "case": "one_reviewer_missing",
+      "expected": "SISSSSSSSS g=10",
+      "got": "SISSSSSSSS g=10",
+      "match": true
+    },
+    {
+      "case": "secret_scanning_off",
+      "expected": "SSSSSISSSS g=10",
+      "got": "SSSSSISSSS g=10",
+      "match": true
+    },
+    {
+      "case": "sources_disagree",
+      "expected": "SSSSSSSSSI g=10",
+      "got": "SSSSSSSSSI g=10",
+      "match": true
+    },
+    {
+      "case": "stale_recording",
+      "expected": "UUUUUUUUUU g=0",
+      "got": "UUUUUUUUUU g=0",
+      "match": true
+    },
+    {
+      "case": "tampered_file",
+      "expected": "UUUUUSSSSU g=5",
+      "got": "UUUUUSSSSU g=5",
+      "match": true
+    },
+    {
+      "case": "unsigned_commits",
+      "expected": "SSSISSSSSS g=10",
+      "got": "SSSISSSSSS g=10",
+      "match": true
+    },
+    {
+      "case": "workflow_write_default",
+      "expected": "SSSSSSSSIS g=10",
+      "got": "SSSSSSSSIS g=10",
+      "match": true
+    }
+  ]
+}

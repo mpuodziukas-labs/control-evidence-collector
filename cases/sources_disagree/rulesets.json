@@ -1,0 +1,15 @@
+{
+  "rulesets": [
+    {
+      "bypass_actors": [
+        {
+          "actor_type": "RepositoryRole",
+          "bypass_mode": "always"
+        }
+      ],
+      "enforcement": "active",
+      "id": 1,
+      "name": "default-branch"
+    }
+  ]
+}

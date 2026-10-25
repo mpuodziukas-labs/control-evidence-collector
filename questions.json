@@ -1,0 +1,12 @@
+[
+  {"id": "Q01", "question": "Do you enforce branch protection on the default branch?", "controls": ["C01"]},
+  {"id": "Q02", "question": "Is code review required before changes are merged?", "controls": ["C02", "C08"]},
+  {"id": "Q03", "question": "Must automated checks pass before a merge?", "controls": ["C03"]},
+  {"id": "Q04", "question": "Are commits to the default branch cryptographically signed?", "controls": ["C04"]},
+  {"id": "Q05", "question": "Can history on the default branch be rewritten?", "controls": ["C05"]},
+  {"id": "Q06", "question": "Are secrets scanned in your source repositories?", "controls": ["C06"]},
+  {"id": "Q07", "question": "Are dependencies monitored for known vulnerabilities?", "controls": ["C07"]},
+  {"id": "Q08", "question": "Is code ownership defined so the right people review changes?", "controls": ["C08"]},
+  {"id": "Q09", "question": "Do CI workflows run with least-privilege tokens by default?", "controls": ["C09"]},
+  {"id": "Q10", "question": "Who can bypass these controls?", "controls": ["C10", "C01"]}
+]

@@ -1,0 +1,10 @@
+{
+  "rulesets": [
+    {
+      "bypass_actors": [],
+      "enforcement": "active",
+      "id": 1,
+      "name": "default-branch"
+    }
+  ]
+}

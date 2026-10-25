@@ -1,0 +1,6 @@
+{
+  "allowed_actions": "selected",
+  "can_approve_pull_request_reviews": false,
+  "default_workflow_permissions": "write",
+  "enabled": true
+}
