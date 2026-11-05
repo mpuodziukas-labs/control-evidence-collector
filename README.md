@@ -18,7 +18,7 @@ Proves, each by a named case in `cases/` that `evaluate.py` scores:
 - A questionnaire answer without a citation to a citable control is not grounded, and a question with no citable control is UNANSWERABLE.
 - The checks can fail: `mutants.py` breaks the collector or questionnaire in one place at a time, and 19 of 19 breaks are caught by the tests.
 
-Does not prove (Limits):
+Does not prove (Limitations):
 
 - That the setting was on at any time other than the recording. SUFFICIENT means the recorded response says the setting is on, nothing more.
 - That the recording is a true copy of what the service returned, or who made it. The sha256 sidecar detects accidental or careless edits. Someone who can change a file can change its sidecar too. Signing the recording is out of scope.
