@@ -4,11 +4,30 @@ Proves: a collector that turns recorded GitHub REST API responses for a reposito
 
 ## The problem
 
-A vendor questionnaire asks "do you require code review before merge?" Someone answers from memory. Months later nobody can say what the answer was based on.
+A vendor questionnaire asks "do you require code review before merge?" Someone answers from memory or from a screenshot taken during the last audit. Months later nobody can say what the answer was based on. That is evidence rot: the artifact that supported the answer is gone, aged out or never existed in a form that can be re-checked. Manual screenshots cannot be recomputed, cannot be diffed, and carry no timestamp an auditor can trust. Control drift does the rest: branch protection is loosened for a release, nobody re-collects, and the questionnaire keeps saying yes.
 
 This repository does the reverse. The answer is built only from a recorded API response. Each sentence points at a control id. If the recording is missing, old, altered or self-contradicting, the answer says so, or says it cannot be answered. It never fills the gap with a yes.
 
-## Run it (60s)
+## What this proves, and what it does not
+
+Proves, each by a named case in `cases/` that `evaluate.py` scores:
+
+- A verdict comes from a recorded response, with a reason that names the file or setting (`all_sufficient`, `no_branch_protection`, `force_push_allowed`).
+- Old, future-dated, missing, unreadable or altered recordings turn the affected controls UNVERIFIABLE instead of passing (`stale_recording`, `missing_file`, `malformed_json`, `tampered_file`). The 30-day boundary is exact (`exactly_30_days`).
+- Two recordings that disagree resolve to INSUFFICIENT, never SUFFICIENT (`sources_disagree`).
+- A questionnaire answer without a citation to a citable control is not grounded, and a question with no citable control is UNANSWERABLE.
+- The checks can fail: `mutants.py` breaks the collector or questionnaire in one place at a time, and 19 of 19 breaks are caught by the tests.
+
+Does not prove (Limits):
+
+- That the setting was on at any time other than the recording. SUFFICIENT means the recorded response says the setting is on, nothing more.
+- That the recording is a true copy of what the service returned, or who made it. The sha256 sidecar detects accidental or careless edits. Someone who can change a file can change its sidecar too. Signing the recording is out of scope.
+- Anything about a real repository. Every recording in `cases/` is synthetic.
+- Scope beyond ten controls on one repository. No organization-level settings. Only the branch protection, rulesets and settings fields the collector reads are checked; other fields are ignored.
+- Free-text questionnaires. There are ten fixed questions and no parsing of free text.
+- Compliance with SOC 2, ISO 27001 or NIST SP 800-53. See the Mapping section.
+
+## The one command
 
 Standard library Python 3 only. No network. No install.
 
@@ -16,9 +35,7 @@ Standard library Python 3 only. No network. No install.
 python3 evaluate.py
 ```
 
-It runs the collector and the questionnaire over every folder in `cases/` and compares the result with each `expected.json`. The last line is `cases: N/N match`. Exit code 0 means every case matched.
-
-Output:
+It runs the collector and the questionnaire over every folder in `cases/` and compares the result with each `expected.json`. The last line is `cases: N/N match`. Exit code 0 means every case matched. Real output:
 
 ```
 | case | expected | got | match |
@@ -46,15 +63,54 @@ cases: 17/17 match
 
 How to read a row: ten letters, one per control C01 to C10. S is SUFFICIENT, I is INSUFFICIENT, N is NOT_APPLICABLE, U is UNVERIFIABLE. `g=` is how many of the ten questionnaire answers are grounded.
 
-The whole proof (table, tests, mutants) is `bash run.sh`. Tests alone: `python3 tests/test_collector.py`, `python3 tests/test_questionnaire.py`, `python3 tests/test_hostile.py`. Each prints `N/N tests passed` as its last line. They also run under pytest.
-
-Last lines of the three test files as run:
+The whole proof (table, tests, mutants) is `bash run.sh`. Tests alone: `python3 tests/test_collector.py`, `python3 tests/test_questionnaire.py`, `python3 tests/test_hostile.py`. Each prints `N/N tests passed` as its last line. They also run under pytest (`37 passed`). Last lines as run:
 
 ```
 14/14 tests passed   (tests/test_collector.py)
 9/9 tests passed     (tests/test_questionnaire.py)
 14/14 tests passed   (tests/test_hostile.py)
 ```
+
+## Mapping
+
+A mapping, not an attestation or audit opinion. Two things are labeled separately in each row. The check column is GROUNDED when a named case in `cases/` fails if the check stops working: the code reads the recorded setting and a planted case proves the verdict flips. The mapping columns are INFERRED in every row: the SOC 2, ISO/IEC 27001:2022 Annex A and NIST SP 800-53 rev5 ids are the author's reading of which control a repository setting supports. No case enforces a mapping, and one setting seldom satisfies a whole control. The ids are the ones `collector.py` writes into `evidence.json`.
+
+| id | what the code checks | check label | SOC 2 | ISO/IEC 27001:2022 | NIST SP 800-53 rev5 | mapping label |
+|---|---|---|---|---|---|---|
+| C01 | branch protection on the default branch | GROUNDED (`no_branch_protection`) | CC8.1 | A.8.32 | CM-3, CM-5 | INFERRED |
+| C02 | at least one required reviewer | GROUNDED (`one_reviewer_missing`) | CC8.1 | A.8.32 | CM-3, CM-5 | INFERRED |
+| C03 | required status checks | GROUNDED (`no_branch_protection`) | CC8.1 | A.8.29 | CM-3, SA-11 | INFERRED |
+| C04 | signed commits required | GROUNDED (`unsigned_commits`) | CC6.1, CC8.1 | A.8.24 | AU-10, SI-7 | INFERRED |
+| C05 | force push blocked | GROUNDED (`force_push_allowed`) | CC8.1 | A.8.15, A.8.32 | AU-9, CM-5 | INFERRED |
+| C06 | secret scanning on | GROUNDED (`secret_scanning_off`) | CC6.1 | A.5.17, A.8.12 | IA-5, SI-4 | INFERRED |
+| C07 | dependency alerts on | GROUNDED (`alerts_off`) | CC7.1 | A.8.8 | RA-5, SI-2 | INFERRED |
+| C08 | CODEOWNERS present and non-empty | GROUNDED (`codeowners_empty`) | CC8.1 | A.5.2, A.5.3 | AC-5, CM-5 | INFERRED |
+| C09 | workflow default permissions read-only | GROUNDED (`workflow_write_default`) | CC6.3 | A.8.2, A.8.3 | AC-6, CM-5 | INFERRED |
+| C10 | admin bypass disabled | GROUNDED (`admin_bypass_present`) | CC6.1, CC8.1 | A.5.15, A.8.2 | AC-6, CM-5 | INFERRED |
+
+Two rows to read with care. C04 maps signed commits to AU-10 (non-repudiation) and SI-7 (software and information integrity); a signature shows who held a key, not that a human intended the change. C06 maps secret scanning to IA-5 (authenticator management) and A.8.12 (data leakage prevention); scanning detects exposure, it does not manage authenticators.
+
+Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collects repository settings, and none of those frameworks' requirements are checked by it.
+
+## How an auditor reproduces this in 2 minutes
+
+1. Run `python3 evaluate.py`. Confirm the last line is `cases: 17/17 match` and the exit code is 0.
+2. Collect from a clean recording: `python3 collector.py cases/all_sufficient --now 2026-03-10T00:00:00Z --out evidence.json`. Open `evidence.json`: ten controls, each with a verdict, a reason, the files read, the mappings and `recorded_at`.
+3. Collect from an altered recording: `python3 collector.py cases/tampered_file --now 2026-03-10T00:00:00Z --out evidence.json`. Real verdict line: `U U U U U S S S S U`, with reasons such as `tampered: branch_protection.json` on C01 to C05 and C10.
+4. Answer the questionnaire from it: `python3 questionnaire.py evidence.json --out answers.json`. Real output for the altered recording: `5/10 grounded`. The five questions that depend on the altered file are UNANSWERABLE.
+5. Edit one byte of a file in a copy of `cases/all_sufficient`, leave its `.sha256` sidecar alone, rerun step 2 against the copy, and watch the controls that read that file go UNVERIFIABLE.
+6. Optional: `python3 mutants.py` ends with `mutants: caught 19/19`.
+
+## Design decisions
+
+- Fail closed with four verdicts. UNVERIFIABLE (cannot tell) is kept apart from INSUFFICIENT (the recording says the setting is off). Collapsing them would let a missing file read as a failed control, or worse, a pass.
+- Answers are built from citations, not written. Every sentence ends with a control id, and only SUFFICIENT or INSUFFICIENT controls are citable. This makes "grounded" a mechanical property that a test can break.
+- Time is an argument. The collector never reads the clock, so a result does not change from run to run. The 30-day boundary is strictly greater than: exactly 30 days is fresh.
+- Optional sidecar, always checked when present. Requiring a sidecar would make every recording without one fail; ignoring a present one would let tampering through.
+- Disagreement resolves down. When branch protection says admins are enforced and rulesets list bypass actors, the verdict is INSUFFICIENT.
+- Type strictness. A string "true" where a boolean is expected, duplicate keys and NaN are UNVERIFIABLE, because a lenient parser is where forged evidence gets in.
+- Recorded input, not live calls. The collector reads files and makes no network call, so the proof runs offline and the evidence can be archived and re-checked later.
+- Mutants as the test of the tests. A passing suite proves little until a deliberately broken collector fails it.
 
 ## How it works
 
@@ -96,7 +152,7 @@ Last lines of the three test files as run:
 
 ## Mutants
 
-`mutants.py` copies the repository into `.mutants/`, changes one spot in `collector.py` or `questionnaire.py` in the copy, and runs the three test files on it. A mutant counts as caught when any test file exits non-zero. It first checks that the three files pass on the unmodified code.
+`mutants.py` copies the repository into `.mutants/`, changes one spot in `collector.py` or `questionnaire.py` in the copy, and runs the three test files on it. A mutant counts as caught when any test file exits non-zero. It first checks that the three files pass on the unmodified code. Real output:
 
 ```
 control 3/3 test files pass unmodified
@@ -126,17 +182,7 @@ mutants: caught 19/19
 
 - Every recording in `cases/` is synthetic. The repository name is `example-org/example-service`, the logins are placeholders, and the timestamps are fixed strings.
 - No live API call is made. The collector reads files. The response shapes imitate api.github.com endpoints, with list endpoints wrapped in an object.
-- A SUFFICIENT verdict means the recorded response says the setting is on, and nothing more. It does not show the setting was on at any other time, or that the recording is a true copy of what the service returned.
-- The sha256 sidecar detects accidental or careless edits. Someone who can change a file can change its sidecar too.
 - The mappings to SOC 2, ISO 27001 and NIST SP 800-53 are the author's reading of the frameworks. They are not an auditor's opinion and not a statement that any framework is met.
-
-## Limitations
-
-- Ten controls on one repository. No organization-level settings.
-- Only the branch protection, rulesets and settings fields the collector reads are checked. Other fields are ignored.
-- Time is passed in with `--now`. The collector never reads the clock, so results do not change from run to run.
-- A recording does not prove who made it. Signing the recording is out of scope.
-- The questionnaire has ten fixed questions. It does not parse free text.
 
 ## Hostile review
 
