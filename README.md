@@ -2,6 +2,8 @@
 
 Proves: a collector that turns recorded GitHub REST API responses for a repository into per-control evidence with a sufficiency verdict and a reason, maps each control to SOC 2, ISO 27001 and NIST SP 800-53 identifiers, answers a ten-question security questionnaire only from that evidence, and fails closed on missing, stale, contradicted or tampered evidence. Verify in 60s: `python3 evaluate.py`
 
+Requirements: Python 3, pytest.
+
 ## The problem
 
 A vendor questionnaire asks "do you require code review before merge?" Someone answers from memory or from a screenshot taken during the last audit. Months later nobody can say what the answer was based on. That is evidence rot: the artifact that supported the answer is gone, aged out or never existed in a form that can be re-checked. Manual screenshots cannot be recomputed, cannot be diffed, and carry no timestamp an auditor can trust. Control drift does the rest: branch protection is loosened for a release, nobody re-collects, and the questionnaire keeps saying yes.
@@ -37,7 +39,8 @@ python3 evaluate.py
 
 It runs the collector and the questionnaire over every folder in `cases/` and compares the result with each `expected.json`. The last line is `cases: N/N match`. Exit code 0 means every case matched. Real output:
 
-```
+<!-- results:start -->
+```text
 | case | expected | got | match |
 |---|---|---|---|
 | admin_bypass_present | SSSSSSSSSI g=10 | SSSSSSSSSI g=10 | yes |
@@ -60,6 +63,7 @@ It runs the collector and the questionnaire over every folder in `cases/` and co
 
 cases: 17/17 match
 ```
+<!-- results:end -->
 
 How to read a row: ten letters, one per control C01 to C10. S is SUFFICIENT, I is INSUFFICIENT, N is NOT_APPLICABLE, U is UNVERIFIABLE. `g=` is how many of the ten questionnaire answers are grounded.
 
