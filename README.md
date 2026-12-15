@@ -1,6 +1,6 @@
 # control-evidence-collector
 
-Proves: a collector that turns recorded GitHub REST API responses for a repository into per-control evidence with a sufficiency verdict and a reason, maps each control to SOC 2, ISO 27001 and NIST SP 800-53 identifiers, answers a ten-question security questionnaire only from that evidence, and fails closed on missing, stale, contradicted or tampered evidence. Verify in 60s: `python3 evaluate.py`
+Shows: a collector that turns recorded GitHub REST API responses for a repository into per-control evidence with a sufficiency verdict and a reason, maps each control to SOC 2, ISO 27001 and NIST SP 800-53 identifiers, answers a ten-question security questionnaire only from that evidence, and fails closed on missing, stale, contradicted or tampered evidence. Run it in 60s: `python3 evaluate.py`
 
 Requirements: Python 3, pytest.
 
@@ -10,9 +10,9 @@ A vendor questionnaire asks "do you require code review before merge?" Someone a
 
 This repository does the reverse. The answer is built only from a recorded API response. Each sentence points at a control id. If the recording is missing, old, altered or self-contradicting, the answer says so, or says it cannot be answered. It never fills the gap with a yes.
 
-## What this proves, and what it does not
+## What this shows, and what it does not
 
-Proves, each by a named case in `cases/` that `evaluate.py` scores:
+Shows, each by a named case in `cases/` that `evaluate.py` scores:
 
 - A verdict comes from a recorded response, with a reason that names the file or setting (`all_sufficient`, `no_branch_protection`, `force_push_allowed`).
 - Old, future-dated, missing, unreadable or altered recordings turn the affected controls UNVERIFIABLE instead of passing (`stale_recording`, `missing_file`, `malformed_json`, `tampered_file`). The 30-day boundary is exact (`exactly_30_days`).
@@ -77,7 +77,7 @@ The whole proof (table, tests, mutants) is `bash run.sh`. Tests alone: `python3 
 
 ## Mapping
 
-A mapping, not an attestation or audit opinion. Two things are labeled separately in each row. The check column is GROUNDED when a named case in `cases/` fails if the check stops working: the code reads the recorded setting and a planted case proves the verdict flips. The mapping columns are INFERRED in every row: the SOC 2, ISO/IEC 27001:2022 Annex A and NIST SP 800-53 rev5 ids are the author's reading of which control a repository setting supports. No case enforces a mapping, and one setting seldom satisfies a whole control. The ids are the ones `collector.py` writes into `evidence.json`.
+A mapping, not an attestation or audit opinion. Two things are labeled separately in each row. The check column is GROUNDED when a named case in `cases/` fails if the check stops working: the code reads the recorded setting and a planted case shows the verdict flips. The mapping columns are INFERRED in every row: the SOC 2, ISO/IEC 27001:2022 Annex A and NIST SP 800-53 rev5 ids are the author's reading of which control a repository setting supports. No case enforces a mapping, and one setting seldom satisfies a whole control. The ids are the ones `collector.py` writes into `evidence.json`.
 
 | id | what the code checks | check label | SOC 2 | ISO/IEC 27001:2022 | NIST SP 800-53 rev5 | mapping label |
 |---|---|---|---|---|---|---|
@@ -114,7 +114,7 @@ Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collec
 - Disagreement resolves down. When branch protection says admins are enforced and rulesets list bypass actors, the verdict is INSUFFICIENT.
 - Type strictness. A string "true" where a boolean is expected, duplicate keys and NaN are UNVERIFIABLE, because a lenient parser is where forged evidence gets in.
 - Recorded input, not live calls. The collector reads files and makes no network call, so the proof runs offline and the evidence can be archived and re-checked later.
-- Mutants as the test of the tests. A passing suite proves little until a deliberately broken collector fails it.
+- Mutants as the test of the tests. A passing suite shows little until a deliberately broken collector fails it.
 
 ## How it works
 
@@ -132,9 +132,9 @@ Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collec
 5. `evaluate.py` runs both over every case and checks the result against `expected.json`.
 6. `make_cases.py` wrote the fixtures in `cases/` once. It refuses to overwrite.
 
-## What each planted case proves
+## What each planted case shows
 
-| case | what it proves |
+| case | what it shows |
 |---|---|
 | all_sufficient | A complete, fresh, consistent recording gives ten SUFFICIENT verdicts and ten grounded answers. |
 | no_branch_protection | A recorded "not protected" response makes every branch-based control INSUFFICIENT, not UNVERIFIABLE. |
