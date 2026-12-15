@@ -10,6 +10,14 @@ A vendor questionnaire asks "do you require code review before merge?" Someone a
 
 This repository does the reverse. The answer is built only from a recorded API response. Each sentence points at a control id. If the recording is missing, old, altered or self-contradicting, the answer says so, or says it cannot be answered. It never fills the gap with a yes.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## What this shows, and what it does not
 
 Shows, each by a named case in `cases/` that `evaluate.py` scores:
