@@ -1,6 +1,28 @@
 # control-evidence-collector
 
-Shows: a collector that turns recorded GitHub REST API responses for a repository into per-control evidence with a sufficiency verdict and a reason, maps each control to SOC 2, ISO 27001 and NIST SP 800-53 identifiers, answers a ten-question security questionnaire only from that evidence, and fails closed on missing, stale, contradicted or tampered evidence. Run it in 60s: `python3 evaluate.py`
+Shows: a collector that turns recorded GitHub REST API responses for a repository into per-control evidence with a sufficiency verdict and a reason. It maps each control to SOC 2, ISO 27001 and NIST SP 800-53 identifiers. It answers a ten-question security questionnaire only from that evidence. It fails closed on missing, stale, contradicted or tampered evidence. Run it in 60s: `python3 evaluate.py`
+
+<!-- if-then:begin sha=a3f66883 -->
+Marks a control UNVERIFIABLE when its recording is edited, stale, missing or unreadable.
+
+| if | then | expect |
+|---|---|---|
+| you want to see a planted break (checksum check switched off) let the tampered_file recording pass and exit 1 | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+| stale_recording | UUUUUUUUUU g=0 | UUUUUUUUUU g=0 | yes |
+| tampered_file | UUUUUSSSSU g=5 | SSSSSSSSSS g=10 | NO |
+| unsigned_commits | SSSISSSSSS g=10 | SSSISSSSSS g=10 | yes |
+| workflow_write_default | SSSSSSSSIS g=10 | SSSSSSSSIS g=10 | yes |
+cases: 16/17 match
+```
+
+| caught | limit |
+|---|---|
+| case tampered_file expected UUUUUSSSSU but got SSSSSSSSSS (match NO); cases 16/17 match | SUFFICIENT means the recording says a setting is on; a sha256 sidecar catches careless edits, not someone who rewrites the file and its sidecar. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
 
 Requirements: Python 3, pytest.
 
@@ -26,7 +48,7 @@ Shows, each by a named case in `cases/` that `evaluate.py` scores:
 - Old, future-dated, missing, unreadable or altered recordings turn the affected controls UNVERIFIABLE instead of passing (`stale_recording`, `missing_file`, `malformed_json`, `tampered_file`). The 30-day boundary is exact (`exactly_30_days`).
 - Two recordings that disagree resolve to INSUFFICIENT, never SUFFICIENT (`sources_disagree`).
 - A questionnaire answer without a citation to a citable control is not grounded, and a question with no citable control is UNANSWERABLE.
-- The checks can fail: `mutants.py` breaks the collector or questionnaire in one place at a time, and 19 of 19 breaks are caught by the tests.
+- The checks can fail. `mutants.py` breaks the collector or questionnaire in one place at a time. The tests catch 19 of 19 breaks.
 
 Does not prove (Limitations):
 
@@ -85,7 +107,7 @@ The whole proof (table, tests, mutants) is `bash run.sh`. Tests alone: `python3 
 
 ## Mapping
 
-A mapping, not an attestation or audit opinion. Two things are labeled separately in each row. The check column is GROUNDED when a named case in `cases/` fails if the check stops working: the code reads the recorded setting and a planted case shows the verdict flips. The mapping columns are INFERRED in every row: the SOC 2, ISO/IEC 27001:2022 Annex A and NIST SP 800-53 rev5 ids are the author's reading of which control a repository setting supports. No case enforces a mapping, and one setting seldom satisfies a whole control. The ids are the ones `collector.py` writes into `evidence.json`.
+A mapping, not an attestation or audit opinion. Two things are labeled separately in each row. The check column is GROUNDED when a named case in `cases/` fails if the check stops working. The code reads the recorded setting and a planted case shows the verdict flips. The mapping columns are INFERRED in every row. The SOC 2, ISO/IEC 27001:2022 Annex A and NIST SP 800-53 rev5 ids are the author's reading of which control a repository setting supports. No case enforces a mapping, and one setting seldom satisfies a whole control. The ids are the ones `collector.py` writes into `evidence.json`.
 
 | id | what the code checks | check label | SOC 2 | ISO/IEC 27001:2022 | NIST SP 800-53 rev5 | mapping label |
 |---|---|---|---|---|---|---|
@@ -100,7 +122,7 @@ A mapping, not an attestation or audit opinion. Two things are labeled separatel
 | C09 | workflow default permissions read-only | GROUNDED (`workflow_write_default`) | CC6.3 | A.8.2, A.8.3 | AC-6, CM-5 | INFERRED |
 | C10 | admin bypass disabled | GROUNDED (`admin_bypass_present`) | CC6.1, CC8.1 | A.5.15, A.8.2 | AC-6, CM-5 | INFERRED |
 
-Two rows to read with care. C04 maps signed commits to AU-10 (non-repudiation) and SI-7 (software and information integrity); a signature shows who held a key, not that a human intended the change. C06 maps secret scanning to IA-5 (authenticator management) and A.8.12 (data leakage prevention); scanning detects exposure, it does not manage authenticators.
+Two rows to read with care. C04 maps signed commits to AU-10 (non-repudiation) and SI-7 (software and information integrity). A signature shows who held a key, not that a human intended the change. C06 maps secret scanning to IA-5 (authenticator management) and A.8.12 (data leakage prevention). Scanning detects exposure, it does not manage authenticators.
 
 Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collects repository settings, and none of those frameworks' requirements are checked by it.
 
@@ -110,7 +132,7 @@ Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collec
 2. Collect from a clean recording: `python3 collector.py cases/all_sufficient --now 2026-03-10T00:00:00Z --out evidence.json`. Open `evidence.json`: ten controls, each with a verdict, a reason, the files read, the mappings and `recorded_at`.
 3. Collect from an altered recording: `python3 collector.py cases/tampered_file --now 2026-03-10T00:00:00Z --out evidence.json`. Real verdict line: `U U U U U S S S S U`, with reasons such as `tampered: branch_protection.json` on C01 to C05 and C10.
 4. Answer the questionnaire from it: `python3 questionnaire.py evidence.json --out answers.json`. Real output for the altered recording: `5/10 grounded`. The five questions that depend on the altered file are UNANSWERABLE.
-5. Edit one byte of a file in a copy of `cases/all_sufficient`, leave its `.sha256` sidecar alone, rerun step 2 against the copy, and watch the controls that read that file go UNVERIFIABLE.
+5. Edit one byte of a file in a copy of `cases/all_sufficient`. Leave its `.sha256` sidecar alone and rerun step 2 against the copy. Watch the controls that read that file go UNVERIFIABLE.
 6. Optional: `python3 mutants.py` ends with `mutants: caught 19/19`.
 
 ## Design decisions
@@ -127,7 +149,7 @@ Not mapped: NIST AI RMF, ISO/IEC 42001 and the EU AI Act. This repository collec
 ## How it works
 
 1. `collector.py DIR --now TIME` reads recorded JSON files from `DIR`. It makes no network call. It writes `evidence.json`, a list of ten controls. Each has `control_id`, `title`, `verdict`, `reason`, `source_files`, `mappings` and `recorded_at`.
-2. The ten controls: branch protection on the default branch, at least one required reviewer, required status checks, signed commits required, force push blocked, secret scanning on, dependency alerts on, CODEOWNERS present and non-empty, workflow default permissions read-only, admin bypass disabled.
+2. The ten controls: branch protection on the default branch, at least one required reviewer, required status checks, signed commits required, force push blocked. Also: secret scanning on, dependency alerts on, CODEOWNERS present and non-empty, workflow default permissions read-only, admin bypass disabled.
 3. Fail-closed rules, in order:
    - `recorded_at.json` missing, unreadable or in the future: every control is UNVERIFIABLE.
    - `recorded_at` older than 30 days before `--now`: every control is UNVERIFIABLE with the reason "evidence older than 30 days". Exactly 30 days is still fresh.
@@ -199,8 +221,8 @@ mutants: caught 19/19
 ## Hostile review
 
 1. "A forged file will pass." If the sidecar is present and wrong, the control is UNVERIFIABLE with the reason "tampered". Answered by `test_wrong_or_empty_sidecar_is_tampered` in `tests/test_hostile.py` and the `tampered_file` case. The limit is stated above: the sidecar cannot stop someone who rewrites both files.
-2. "An old recording is passed off as current." Anything older than 30 days before `--now` is UNVERIFIABLE, a recording dated after `--now` is rejected, and the boundary is pinned to the second. Answered by `test_staleness_boundary_is_strictly_greater_than_30_days` and `test_recorded_at_in_the_future_is_rejected`.
-3. "The questionnaire will make up answers." An answer sentence without a citation to a citable control makes the answer not grounded, and a question with no citable control is UNANSWERABLE. Answered by `test_is_grounded_needs_a_citation_in_every_sentence` and `test_stale_evidence_leaves_every_question_unanswerable` in `tests/test_questionnaire.py`.
+2. "An old recording is passed off as current." Anything older than 30 days before `--now` is UNVERIFIABLE. A recording dated after `--now` is rejected. The boundary is pinned to the second. Answered by `test_staleness_boundary_is_strictly_greater_than_30_days` and `test_recorded_at_in_the_future_is_rejected`.
+3. "The questionnaire will make up answers." An answer sentence without a citation to a citable control makes the answer not grounded. A question with no citable control is UNANSWERABLE. Answered by `test_is_grounded_needs_a_citation_in_every_sentence` and `test_stale_evidence_leaves_every_question_unanswerable` in `tests/test_questionnaire.py`.
 
 ## CI
 
